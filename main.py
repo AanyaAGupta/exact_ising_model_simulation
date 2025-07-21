@@ -56,3 +56,11 @@ print(qc)
 
 qc.draw(output="mpl")
 plt.show()
+
+
+'''
+-figure out what needs to be inverse in our implementation
+-mess around with different values of lambda
+-make sure our actual circuit is correct
+-start with the correct initual states as outlined in 2.4
+'''
