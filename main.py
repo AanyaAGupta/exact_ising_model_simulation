@@ -1,7 +1,7 @@
 from qiskit import QuantumCircuit, transpile
 from qiskit.circuit.library import QFT, QFTGate
 import matplotlib.pyplot as plt
-from numpy import *
+#from numpy import *
 import numpy as np
 from qiskit_aer import AerSimulator
 from qiskit.visualization import plot_histogram
@@ -85,16 +85,21 @@ def U_dis(circuit: QuantumCircuit, lambda_val: float, n: int, k: int):
 #main loop
 lambda_list = [0.00, 0.25, 0.50, 0.75, 1.00, 1.25, 1.50, 1.75]
 output_list =[]
+simulator = AerSimulator()
 
 for lam in lambda_list:
     qc = QuantumCircuit(4)
     set_initial(qc, lam)
     U_dis(qc, lam, 4, 1)
     
-    #test = simulator.run(qc, shots=10)
-    #output = test.result()
-    #output_dict = output.get_counts()
-    #sigma_z = (c*sum(1 if i==0 else -1 for i in s) for s,c in output_dict.items())/(sum(output_dict.values())*4); #UPDATE
+    qc.measure_all()
+    
+    qc = transpile(qc, simulator)
+    test = simulator.run(qc, shots=1024)
+    output = test.result()
+    output_dict = output.get_counts()
+    
+    sigma_z = sum(c*sum(1 if i=='0' else -1 for i in s) for s,c in output_dict.items()) / ( sum(output_dict.values())*4 ) #UPDATE
     
     output_list.append(sigma_z)
 
