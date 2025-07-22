@@ -11,6 +11,12 @@ qc = QuantumCircuit(4)
 qc.qubits
 # print(qc)
 
+lambda_value = 1.0
+def set_initial(register: QuantumCircuit, lambda_val: float):
+    if(lambda_val < 1):
+        qc.x(3)
+
+
 def fSWAP(register: QuantumCircuit, q1: int, q2: int):
     register.swap(q1, q2)
     register.cz(q1, q2)
