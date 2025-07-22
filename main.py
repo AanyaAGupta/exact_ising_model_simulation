@@ -7,14 +7,14 @@ from qiskit_aer import AerSimulator
 from qiskit.visualization import plot_histogram
 from qiskit.quantum_info import Statevector
 
-qc = QuantumCircuit(4)
-qc.qubits
-# print(qc)
 
-lambda_value = 1.0
+
 def set_initial(register: QuantumCircuit, lambda_val: float):
+    register = QuantumCircuit(4)
+    register.qubits
     if(lambda_val < 1):
-        qc.x(3)
+        register.x(3)
+    return register
 
 
 def fSWAP(register: QuantumCircuit, q1: int, q2: int):
@@ -69,34 +69,56 @@ def inverse_bogoliubov(circuit: QuantumCircuit, q1:int, q2: int, theta: float):
     circuit.cx(q2, q1)
     circuit.x(q2)
     
-theta = theta_calc(4, 1, 0.8)
-#bogoliubov(qc, 0, 1, theta)
-#print(qc)
-inverse_bogoliubov(qc, 0, 1, theta)
-inverse_fourier_transform(qc, 0, 1, 1)
-inverse_fourier_transform(qc, 2, 3, 0)
-fSWAP(qc, 1, 2)
-inverse_fourier_transform(qc, 0, 1, 0)
-inverse_fourier_transform(qc, 2, 3, 0)
-fSWAP(qc, 1, 2)
-print(qc)
+def U_dis(circuit: QuantumCircuit, lambda_val: float, n: int, k: int):
+    theta = theta_calc(n, k, lambda_val)
+    inverse_bogoliubov(circuit, 0, 1, theta)
+    inverse_fourier_transform(circuit, 0, 1, 1)
+    inverse_fourier_transform(circuit, 2, 3, 0)
+    fSWAP(circuit, 1, 2)
+    inverse_fourier_transform(circuit, 0, 1, 0)
+    inverse_fourier_transform(circuit, 2, 3, 0)
+    fSWAP(circuit, 1, 2)
+    #print(circuit)
 
-qc.draw(output="mpl")
+
+
+#main loop
+lambda_list = [0.00, 0.25, 0.50, 0.75, 1.00, 1.25, 1.50, 1.75]
+output_list =[]
+
+for lam in lambda_list:
+    qc = QuantumCircuit(4)
+    set_initial(qc, lam)
+    U_dis(qc, lam, 4, 1)
+    
+    #test = simulator.run(qc, shots=10)
+    #output = test.result()
+    #output_dict = output.get_counts()
+    #sigma_z = (c*sum(1 if i==0 else -1 for i in s) for s,c in output_dict.items())/(sum(output_dict.values())*4); #UPDATE
+    
+    output_list.append(sigma_z)
+
+#plot
+plt.plot(lambda_list, output_list)
 plt.show()
 
-qc.measure_all()
-simulator = AerSimulator()
-qc = transpile(qc, simulator)
-test = simulator.run(qc, shots=10)
-output = test.result()
-print(output)
-counts = output.get_counts(qc)
-print(counts)
-plot_histogram(counts)
 
-'''
--figure out what needs to be inverse in our implementation
--mess around with different values of lambda
--make sure our actual circuit is correct
--start with the correct initual states as outlined in 2.4
-'''
+
+
+
+#------------------------------------#
+
+
+# qc.draw(output="mpl")
+# plt.show()
+
+# qc.measure_all()
+# simulator = AerSimulator()
+# qc = transpile(qc, simulator)
+# test = simulator.run(qc, shots=10)
+# output = test.result()
+# print(output)
+# counts = output.get_counts(qc)
+# print(counts)
+# plot_histogram(counts)
+
