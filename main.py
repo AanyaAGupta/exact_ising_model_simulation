@@ -74,12 +74,11 @@ def U_dis(circuit: QuantumCircuit, lambda_val: float, n: int, k: int):
     inverse_bogoliubov(circuit, 0, 1, theta)
     inverse_fourier_transform(circuit, 0, 1, 1)
     inverse_fourier_transform(circuit, 2, 3, 0)
-    fSWAP(circuit, 1, 2)
+    #fSWAP(circuit, 1, 2)
     inverse_fourier_transform(circuit, 0, 1, 0)
     inverse_fourier_transform(circuit, 2, 3, 0)
-    fSWAP(circuit, 1, 2)
+    #fSWAP(circuit, 1, 2)
     #print(circuit)
-
 
 
 #main loop
@@ -108,9 +107,6 @@ plt.plot(lambda_list, output_list)
 plt.show()
 
 
-
-
-
 #------------------------------------#
 
 
@@ -126,4 +122,16 @@ plt.show()
 # counts = output.get_counts(qc)
 # print(counts)
 # plot_histogram(counts)
+
+
+
+'''
+- make sure circuit is correct
+- figure out calculations for sigma z
+- figure out how to calculate exact curve
+
+- edit intial state method for time evolution test
+- ask for data from paper
+'''
+
 
