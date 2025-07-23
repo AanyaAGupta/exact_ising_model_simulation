@@ -17,8 +17,13 @@ def set_initial(register: QuantumCircuit, lambda_val: float):
 def phi_calculation(register: QuantumCircuit, lambda_val: float):
     return np.arccos(lambda_val / np.sqrt(1+ lambda_val**2)) / 2
 
+def analytic_solution(lambda_val:float, t:float):
+    ls = np.square(lambda_val)
+    tempnumerator = 1+ 2*ls + np.cos(4*t*np.sqrt(1+ls))
+    return tempnumerator/(2+2*ls)
+
 def set_intial_time(register: QuantumCircuit, lambda_val: float, phi: float, time: float):
-    set_initial(register, lambda_val)
+    #set_initial(register, lambda_val)
     register.ry(phi, 0)
     phase_angle = 4 * time * np.sqrt(1+lambda_val ** 2)
     register.p(phase_angle, 0)
@@ -78,6 +83,8 @@ def inverse_bogoliubov(circuit: QuantumCircuit, q1:int, q2: int, theta: float):
     circuit.x(q2)
     
 def U_dis(circuit: QuantumCircuit, lambda_val: float, n: int, k: int):
+    #phi = phi_calculation(qc, lam)
+    #set_intial_time(qc, lam, phi, time=0)
     theta = theta_calc(n, k, lambda_val)
     inverse_bogoliubov(circuit, 0, 1, theta)
     inverse_fourier_transform(circuit, 0, 1, 1)
@@ -88,18 +95,50 @@ def U_dis(circuit: QuantumCircuit, lambda_val: float, n: int, k: int):
     fSWAP(circuit, 1, 2)
     #print(circuit)
 
-#def calculate_exact_sigma_z():
+#def calculate_exact_sigma_z(l):
+    #b = (Math.sqrt(1+l*l)+l)
 
 
-#main loop
-lambda_list = [0.00, 0.25, 0.50, 0.75, 1.00, 1.25, 1.50, 1.75]
+#main loop (FIGURE 5)
+# lambda_list = [0.00, 0.25, 0.50, 0.75, 1.00, 1.25, 1.50, 1.75]
+# output_list =[]
+# simulator = AerSimulator()
+
+# for lam in lambda_list:
+#     qc = QuantumCircuit(4)
+#     set_initial(qc, lam)
+#     U_dis(qc, lam, 4, 1)
+    
+#     qc.measure_all()
+    
+#     qc = transpile(qc, simulator)
+#     test = simulator.run(qc, shots=1024)
+#     output = test.result()
+#     output_dict = output.get_counts()
+    
+#     sigma_z = sum(c*sum(1 if i=='0' else -1 for i in s) for s,c in output_dict.items()) / ( sum(output_dict.values())*4 ) #UPDATE
+    
+#     output_list.append(sigma_z)
+
+# #plot
+# plt.plot(lambda_list, output_list, 'o-')
+# plt.xlabel("λ")
+# plt.ylabel("<σz>")
+# plt.savefig("plots/figure5.png")
+#plt.show()
+
+
+#main loop (FIGURE 6)
+time_list = [0.00, 0.25, 0.50, 0.75, 1.00, 1.25, 1.50, 1.75, 2.00]
 output_list =[]
+exact_vals = []
 simulator = AerSimulator()
 
-for lam in lambda_list:
+for t in time_list:
     qc = QuantumCircuit(4)
-    set_initial(qc, lam)
-    U_dis(qc, lam, 4, 1)
+    phi = phi_calculation(qc, 1.8)
+    set_intial_time(qc, 1.8, phi, time=t)
+    U_dis(qc, 1.8, 4, 1)
     
     qc.measure_all()
     
@@ -108,15 +147,21 @@ for lam in lambda_list:
     output = test.result()
     output_dict = output.get_counts()
     
-    sigma_z = sum(c*sum(1 if i=='0' else -1 for i in s) for s,c in output_dict.items()) / ( sum(output_dict.values())*4 ) #UPDATE
-    
+    exact_sigma_z = analytic_solution(1.8, t)
+    exact_vals.append(exact_sigma_z)
+
+    sigma_z = sum(c*sum(1 if i=='0' else -1 for i in s) for s,c in output_dict.items()) / ( sum(output_dict.values())*4 )
     output_list.append(sigma_z)
 
 #plot
-plt.plot(lambda_list, output_list, 'o-')
-plt.xlabel("λ")
+plt.plot(time_list, exact_vals, 'b-', label="exact", color="green")
+plt.plot(time_list, output_list, 'bo--', label="quantum sim", color="green")
+
+plt.xlabel("time")
 plt.ylabel("<σz>")
-plt.savefig("plots/figure5.png")
+plt.title("λ = 1.8")
+plt.legend()
+plt.savefig("plots/figure6_1.8.png")
 #plt.show()
 
 
@@ -141,7 +186,6 @@ plt.savefig("plots/figure5.png")
 '''
 - make sure circuit is correct
 - figure out calculations for sigma z
-- figure out how to calculate exact curve
 
 - ask for data from paper
 '''
