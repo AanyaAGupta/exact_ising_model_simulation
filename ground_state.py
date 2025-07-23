@@ -38,6 +38,7 @@ simulator = AerSimulator()
 for lam in lambda_list:
     qc = QuantumCircuit(4)
     set_initial(qc, lam)
+    print(f"λ = {lam} → initial state: {'|0001⟩' if lam < 1 else '|0000⟩'}")
     U_dis(qc, lam, 4, 1)
     
     qc.measure_all()
@@ -46,10 +47,20 @@ for lam in lambda_list:
     test = simulator.run(qc, shots=1024)
     output = test.result()
     output_dict = output.get_counts()
-  
-    sigma_z = sum(c*sum(1 if i=='0' else -1 for i in s) for s,c in output_dict.items()) / ( sum(output_dict.values())*4 ) #UPDATE
-  
+    
+    numerator = 0
+    denominator = sum(output_dict.values()) * 4
+    for bitstring, count in output_dict.items():
+        z_val = sum(1 if b == '0' else -1 for b in bitstring)
+        print(f"{bitstring}: z = {z_val}, count = {count}")
+        numerator += count * z_val
+
+    sigma_z = numerator / denominator
+    #sigma_z = sum(c*sum(1 if i=='0' else -1 for i in s) for s,c in output_dict.items()) / ( sum(output_dict.values())*4 ) #UPDATE
+    print(qc.depth())
     output_list.append(sigma_z)
+    print(list(zip(lambda_list, output_list)))
+
 
 #plot
 plt.plot(lambda_list, output_list, 'o-')

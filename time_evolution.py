@@ -58,5 +58,5 @@ plt.ylabel("<σz>")
 plt.title("λ = 1.8")
 plt.legend()
 plt.savefig("plots/figure6_1.8.png")
-#plt.show()
+plt.show()
 
