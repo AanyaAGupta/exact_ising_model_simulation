@@ -28,9 +28,13 @@ import ground_state
 
 
 
-#def calculate_exact_sigma_z(l):
-    #b = (Math.sqrt(1+l*l)+l)
-
+#def calculate_exact_sigma_z():
+    
+#def analytic_ground_state(l): #figure 5 analytical
+    #b = (Math.sqrt(1+l*l)+l)**2
+    #m = (b-1)/2 if l<1 else b
+    #m /= b+1
+    #return m
 
 
 
