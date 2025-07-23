@@ -87,6 +87,10 @@ def U_dis(circuit: QuantumCircuit, lambda_val: float, n: int, k: int):
     #set_intial_time(qc, lam, phi, time=0)
     theta = theta_calc(n, k, lambda_val)
     inverse_bogoliubov(circuit, 0, 1, theta)
+
+    circuit.x(2)
+    circuit.x(3)
+
     inverse_fourier_transform(circuit, 0, 1, 1)
     inverse_fourier_transform(circuit, 2, 3, 0)
     fSWAP(circuit, 1, 2)
@@ -95,9 +99,13 @@ def U_dis(circuit: QuantumCircuit, lambda_val: float, n: int, k: int):
     fSWAP(circuit, 1, 2)
     #print(circuit)
 
-#def calculate_exact_sigma_z(l):
-    #b = (Math.sqrt(1+l*l)+l)
-
+#def calculate_exact_sigma_z():
+    
+#def analytic_ground_state(l): #figure 5 analytical
+    #b = (Math.sqrt(1+l*l)+l)**2
+    #m = (b-1)/2 if l<1 else b
+    #m /= b+1
+    #return m
 
 #main loop (FIGURE 5)
 # lambda_list = [0.00, 0.25, 0.50, 0.75, 1.00, 1.25, 1.50, 1.75]
@@ -161,7 +169,7 @@ plt.xlabel("time")
 plt.ylabel("<σz>")
 plt.title("λ = 1.8")
 plt.legend()
-plt.savefig("plots/figure6_1.8.png")
+plt.savefig("plots/figure6_0.5_new.png")
 #plt.show()
 
 
