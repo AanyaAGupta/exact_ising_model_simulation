@@ -16,6 +16,13 @@ def set_initial(register: QuantumCircuit, lambda_val: float):
         register.x(3)
     return register
 
+def set_intial_time(register: QuantumCircuit, lambda_val: float, phi: float, time: float):
+    set_initial(register, lambda_val)
+    register.ry(phi, 0)
+    phase_angle = 4 * time * np.sqrt(1+lambda_val ** 2)
+    register.p(phase_angle, 0)
+    register.cx(0, 1)
+
 
 def fSWAP(register: QuantumCircuit, q1: int, q2: int):
     register.swap(q1, q2)
@@ -74,10 +81,10 @@ def U_dis(circuit: QuantumCircuit, lambda_val: float, n: int, k: int):
     inverse_bogoliubov(circuit, 0, 1, theta)
     inverse_fourier_transform(circuit, 0, 1, 1)
     inverse_fourier_transform(circuit, 2, 3, 0)
-    #fSWAP(circuit, 1, 2)
+    fSWAP(circuit, 1, 2)
     inverse_fourier_transform(circuit, 0, 1, 0)
     inverse_fourier_transform(circuit, 2, 3, 0)
-    #fSWAP(circuit, 1, 2)
+    fSWAP(circuit, 1, 2)
     #print(circuit)
 
 
