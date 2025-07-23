@@ -10,11 +10,12 @@ from qiskit.quantum_info import Statevector
 
 
 def set_initial(register: QuantumCircuit, lambda_val: float):
-    register = QuantumCircuit(4)
-    register.qubits
     if(lambda_val < 1):
         register.x(3)
     return register
+
+def phi_calculation(register: QuantumCircuit, lambda_val: float):
+    return np.arccos(lambda_val / np.sqrt(1+ lambda_val**2)) / 2
 
 def set_intial_time(register: QuantumCircuit, lambda_val: float, phi: float, time: float):
     set_initial(register, lambda_val)
@@ -35,7 +36,7 @@ def fSWAP(register: QuantumCircuit, q1: int, q2: int):
 # plt.show()
 
 # qft_gate = QFT(num_qubits=2).to_gate()
-inverse_qft_gate = QFT(num_qubits=2, inverse=True).to_gate()
+#inverse_qft_gate = QFT(num_qubits=2, inverse=True).to_gate()
 # qc.compose(inverse_qft_gate)
 
 def inverse_fourier_transform(circuit: QuantumCircuit, q1: int, q2: int, k:int, n:int=4):
@@ -56,8 +57,8 @@ def fourier_transform(circuit: QuantumCircuit, q1: int, q2: int, k:int, n:int = 
     
 
 def theta_calc(n: int, k: int, lambda_val: float):
-    numerator = lambda_val - np.cos((2 * np.pi * k) / n)
-    denominator = np.sqrt(numerator**2 + (np.sin((2*np.pi*k) / n)**2))
+    numerator = lambda_val - np.cos((2 * np.pi * k) / float(n))
+    denominator = np.sqrt(np.square(numerator) + (np.sin((2*np.pi*k) / n)**2))
     
     return np.arccos(numerator/denominator)
 
@@ -87,6 +88,8 @@ def U_dis(circuit: QuantumCircuit, lambda_val: float, n: int, k: int):
     fSWAP(circuit, 1, 2)
     #print(circuit)
 
+#def calculate_exact_sigma_z():
+
 
 #main loop
 lambda_list = [0.00, 0.25, 0.50, 0.75, 1.00, 1.25, 1.50, 1.75]
@@ -110,8 +113,11 @@ for lam in lambda_list:
     output_list.append(sigma_z)
 
 #plot
-plt.plot(lambda_list, output_list)
-plt.show()
+plt.plot(lambda_list, output_list, 'o-')
+plt.xlabel("λ")
+plt.ylabel("<σz>")
+plt.savefig("plots/figure5.png")
+#plt.show()
 
 
 #------------------------------------#
@@ -137,7 +143,6 @@ plt.show()
 - figure out calculations for sigma z
 - figure out how to calculate exact curve
 
-- edit intial state method for time evolution test
 - ask for data from paper
 '''
 
