@@ -64,6 +64,8 @@ for lam in lambda_list:
 
 #plot
 plt.plot(lambda_list, output_list, 'o-')
+x = np.linspace(lambda_list[0], lambda_list[-1], 100)
+plt.plot(x, [analytic_ground_state(i) for i in x])
 plt.xlabel("λ")
 plt.ylabel("<σz>")
 plt.savefig("plots/figure5.png")
