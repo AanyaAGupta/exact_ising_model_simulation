@@ -30,12 +30,13 @@ time_list = [i/16 for i in range(0,32)]
 output_list =[]
 exact_vals = []
 simulator = AerSimulator()
+lambda_val = 0.2
 
 for t in time_list:
     qc = QuantumCircuit(4)
-    phi = phi_calculation(qc, .2)
-    set_intial_time(qc, .2, phi, time=t)
-    U_dis(qc, .2, 4, 1)
+    phi = phi_calculation(qc, lambda_val)
+    set_intial_time(qc, lambda_val, phi, time=t)
+    U_dis(qc, lambda_val, 4, 1)
     
     qc.measure_all()
     
@@ -44,10 +45,20 @@ for t in time_list:
     output = test.result()
     output_dict = output.get_counts()
     
-    exact_sigma_z = analytic_solution(.2, t)
+    exact_sigma_z = analytic_solution(lambda_val, t)
     exact_vals.append(exact_sigma_z)
 
-    sigma_z = sum(c*sum(1 if i=='0' else -1 for i in s) for s,c in output_dict.items()) / ( sum(output_dict.values())*4 )
+    #sigma_z = sum(c*sum(1 if i=='0' else -1 for i in s) for s,c in output_dict.items()) / ( sum(output_dict.values())*4 )
+    
+    numerator = 0
+    denominator = sum(output_dict.values()) * 4
+    for bitstring, count in output_dict.items():
+        z_val = sum(1 if b == '0' else -1 for b in bitstring)
+        print(f"{bitstring}: z = {z_val}, count = {count}")
+        numerator += count * z_val
+
+    sigma_z = numerator / denominator
+    
     output_list.append(sigma_z)
 
 #plot
@@ -58,6 +69,6 @@ plt.xlabel("time")
 plt.ylabel("<σz>")
 plt.title("λ = .2")
 plt.legend()
-plt.savefig("plots/figure6_1.8.png")
+plt.savefig("plots/figure6_.2.png")
 plt.show()
 
