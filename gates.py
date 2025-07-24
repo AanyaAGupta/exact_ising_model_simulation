@@ -9,7 +9,7 @@ from qiskit.quantum_info import Statevector
 
 def set_initial(circuit: QuantumCircuit, lambda_val: float):
     if lambda_val < 1.0:
-        circuit.x(3)  # flip qubit-3 for |0001⟩
+        circuit.x(3) # flip qubit-3 for |0001⟩
 
 def fSWAP(register: QuantumCircuit, q1: int, q2: int):
     register.swap(q1, q2)
