@@ -1,11 +1,5 @@
-from qiskit import QuantumCircuit, transpile
-from qiskit.circuit.library import QFT, QFTGate
-import matplotlib.pyplot as plt
-#from numpy import *
+from qiskit import QuantumCircuit
 import numpy as np
-from qiskit_aer import AerSimulator
-from qiskit.visualization import plot_histogram
-from qiskit.quantum_info import Statevector
 
 def set_initial(circuit: QuantumCircuit, lambda_val: float):
     if lambda_val < 1.0:

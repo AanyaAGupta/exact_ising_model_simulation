@@ -1,10 +1,8 @@
 from qiskit import QuantumCircuit, transpile
-from qiskit.circuit.library import QFT, QFTGate
 import matplotlib.pyplot as plt
 import numpy as np
 from qiskit_aer import AerSimulator
-from qiskit.visualization import plot_histogram
-from qiskit.quantum_info import Statevector
+
 from gates import *
 
 
@@ -20,12 +18,12 @@ def sampler(beta, l, shots):
 
 def apply_state(qc, state):
     for i in range(4):
-        if state[i] == 1:
+        if state[i] == '1':
             qc.x(i)
 
 #main loop (FIGURE 2)
 
-size = [30, 30, 3, 3]
+size = [33, 33, 3, 3]
 
 lambda_list = np.linspace(0, 2, size[0])
 beta_list = np.linspace(0, 20, size[1])
@@ -40,7 +38,7 @@ for beta in beta_list:
     
     for lambda_val in lambda_list:
         results = {}
-        print("beta:{beta}, lambda:{lambda_val}")
+        print(f"beta:{beta}, lambda:{lambda_val}")
         
         for state in sampler(beta, lambda_val, size[2]):
             
@@ -68,12 +66,11 @@ for beta in beta_list:
 
 #plot
 
-plt.pcolormesh(beta_list, lambda_list, output_list, cmap='viridis')
+plt.pcolormesh(beta_list, lambda_list, output_list, cmap='viridis') #gourad shading looks bad here 
 plt.xlabel("λ")
 plt.ylabel("β")
 plt.colorbar(label='<σz>')
 plt.title("")
-plt.legend()
 plt.savefig("plots/figure2.png")
 plt.show()
 

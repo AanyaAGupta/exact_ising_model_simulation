@@ -1,11 +1,7 @@
 from qiskit import QuantumCircuit, transpile
-from qiskit.circuit.library import QFT, QFTGate
 import matplotlib.pyplot as plt
-#from numpy import *
 import numpy as np
 from qiskit_aer import AerSimulator
-from qiskit.visualization import plot_histogram
-from qiskit.quantum_info import Statevector
 from gates import *
 import math
 
@@ -13,16 +9,6 @@ def set_initial(register: QuantumCircuit, lambda_val: float):
     if(lambda_val < 1):
         register.x(3)
     return register
-
-#fSWAP(qc, 0, 1)
-
-# print(qc)
-# qc.draw(output="mpl")
-# plt.show()
-
-# qft_gate = QFT(num_qubits=2).to_gate()
-#inverse_qft_gate = QFT(num_qubits=2, inverse=True).to_gate()
-# qc.compose(inverse_qft_gate)
 
 def analytic_ground_state(l): #figure 5 analytical
     b = (math.sqrt(1+l*l)+l)**2

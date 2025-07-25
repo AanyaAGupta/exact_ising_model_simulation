@@ -1,16 +1,9 @@
-from qiskit import QuantumCircuit, transpile
-from qiskit.circuit.library import QFT, QFTGate
-import matplotlib.pyplot as plt
-#from numpy import *
-import numpy as np
-from qiskit_aer import AerSimulator
-from qiskit.visualization import plot_histogram
-from qiskit.quantum_info import Statevector
-
 
 import time_evolution
 import ground_state
 
+time_evolution
+ground_state
 
 
 
