@@ -7,36 +7,59 @@ from gates import *
 
 
 def sampler(beta, l, shots):
-    """cos_term = [1, 0, -1, 0]    # evaluation of cos(2pik/n) = cos([0, pi/2, pi, 3pi/2])
-    spectrum = np.sqrt(1+l*l-2*l*cos_term)    # epsilon or omega or energies or eigenvalues"""
-    # these two evalute to:
-    spectrum = np.array([l-1, np.sqrt(1+l*l), l+1, np.sqrt(1+l*l)])
-    # then
-    p = np.exp(-1*beta*spectrum) # probability distribution
-    states = ['1000', '0100', '0010', '0001'] # eigenstates in the fermion basis 
+    states = [''.join(map(str, i)) for i in np.ndindex((2, 2, 2, 2))] # eigenstates in the fermion basis 
+    p = np.exp(-1*beta*[energy(state, l) for state in states]) # probability distribution
     return np.random.choice(states, shots, True, p/np.sum(p))
+
+def energy(state, l):
+    """cos_term = [1, 0, -1, 0]    # evaluation of cos(2pik/n) = cos([0, pi/2, pi, 3pi/2])
+    single_excitation = np.sqrt(1+l*l-2*l*cos_term)    # epsilon or omega or energies or eigenvalues"""
+    # these two evalute to:
+    single_excitation = np.array([l-1, np.sqrt(1+l*l), l+1, np.sqrt(1+l*l)])
+    e = 0
+    for i in range(4):
+        if state[i] == '1':
+            e += single_excitation[i]
+            
 
 def apply_state(qc, state):
     for i in range(4):
         if state[i] == '1':
             qc.x(i)
+            
+def analytical_thermal(beta, l):
+    single_excitation = np.array([l-1, np.sqrt(1+l*l), l+1, np.sqrt(1+l*l)])
+    num = [l-1, l, l+1, l]
+    mag = 0
+    return np.sum((num/single_excitation)*np.tanh(beta*single_excitation/2))/4
 
 #main loop (FIGURE 2)
 
-size = [33, 33, 3, 3]
+size = [34, 33, 3, 3]
 
 lambda_list = np.linspace(0, 2, size[0])
 beta_list = np.linspace(0, 20, size[1])
+
+X,Y = np.meshgrid(lambda_list, beta_list)
+analytical_vec = np.vectorize(analytical_thermal)
+plt.contourf(X, Y, analytical_vec(Y, X), levels=20, cmap='viridis')
+plt.xlabel("λ")
+plt.ylabel("β")
+plt.colorbar(label='<σz>')
+plt.title("")
+plt.savefig("plots/figure2anal.png")
+plt.show()
+
 
 output_list = []
 
 simulator = AerSimulator()
 lambda_val = 0.2
 
-for beta in beta_list:
+for lambda_val in lambda_list:
     output_list.append([])
     
-    for lambda_val in lambda_list:
+    for beta in beta_list:
         results = {}
         print(f"beta:{beta}, lambda:{lambda_val}")
         
@@ -66,7 +89,7 @@ for beta in beta_list:
 
 #plot
 
-plt.pcolormesh(beta_list, lambda_list, output_list, cmap='viridis') #gourad shading looks bad here 
+plt.pcolormesh(lambda_list, beta_list, output_list, cmap='viridis') #gourad shading looks bad here 
 plt.xlabel("λ")
 plt.ylabel("β")
 plt.colorbar(label='<σz>')
